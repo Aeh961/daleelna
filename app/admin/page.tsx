@@ -1,4 +1,5 @@
 import { Activity, BriefcaseBusiness, CalendarDays, type LucideIcon, ShieldCheck, Store, Users } from "lucide-react";
+import Link from "next/link";
 import { directoryItems } from "@/lib/sample-data";
 
 const stats = [
@@ -41,6 +42,9 @@ export default function AdminPage() {
       <div className="mb-8">
         <p className="text-sm font-bold uppercase text-cedar">Admin Dashboard</p>
         <h1 className="mt-2 text-3xl font-bold text-ink">Platform management</h1>
+        <Link href="/admin/moderation" className="mt-4 inline-flex rounded-md bg-cedar px-4 py-2 text-sm font-bold text-white">
+          Open moderation queue
+        </Link>
       </div>
       <section className="grid gap-4 md:grid-cols-4">
         {stats.map((stat) => {

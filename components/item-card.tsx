@@ -48,6 +48,11 @@ export function ItemCard({ item }: { item: DirectoryItem | RankedDirectoryItem }
           </span>
         ))}
       </div>
+      {"score" in item ? (
+        <div className="mt-4 border-t border-ink/10 pt-3 text-xs font-semibold text-ink/55">
+          Match score {item.score} · {item.reasons.join(", ")}
+        </div>
+      ) : null}
     </article>
   );
 }

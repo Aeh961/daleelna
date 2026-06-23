@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LanguageToggle } from "@/components/language-toggle";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/admin" className="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white">
                 Admin
               </Link>
+              <LanguageToggle />
             </div>
           </nav>
         </header>

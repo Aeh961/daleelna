@@ -1,5 +1,5 @@
 import { seedBusinesses, seedEvents, seedJobs, seedResources } from "@/data/seed-content";
-import type { DirectoryItem } from "./types";
+import type { DirectoryCollections, DirectoryItem } from "./types";
 
 export const directoryItems: DirectoryItem[] = [
   ...seedResources.map((item) => ({
@@ -12,7 +12,7 @@ export const directoryItems: DirectoryItem[] = [
     city: item.city,
     state: item.state,
     location: `${item.city}, ${item.state}`,
-    href: "/resources",
+    href: `/resources/${item.slug}`,
     isArabOwned: item.isArabOwned,
     isVerified: item.isVerified
   })),
@@ -61,3 +61,17 @@ export const featuredResources = directoryItems.filter((item) => item.kind === "
 export const featuredBusinesses = directoryItems.filter((item) => item.kind === "business").slice(0, 3);
 export const recentEvents = directoryItems.filter((item) => item.kind === "event").slice(0, 3);
 export const recentJobs = directoryItems.filter((item) => item.kind === "job").slice(0, 3);
+
+export const collections: DirectoryCollections = {
+  resources: directoryItems.filter((item) => item.kind === "resource"),
+  businesses: directoryItems.filter((item) => item.kind === "business"),
+  events: directoryItems.filter((item) => item.kind === "event"),
+  jobs: directoryItems.filter((item) => item.kind === "job")
+};
+
+export const cities = Array.from(new Set(directoryItems.map((item) => item.city).filter(Boolean))).sort() as string[];
+export const states = Array.from(new Set(directoryItems.map((item) => item.state).filter(Boolean))).sort() as string[];
+
+export function getDirectoryItemBySlug(slug: string) {
+  return directoryItems.find((item) => item.id === slug);
+}

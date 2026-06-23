@@ -1,4 +1,5 @@
 import { PrismaClient, Role, ApprovalStatus, RemoteStatus } from "@prisma/client";
+import { hash } from "bcryptjs";
 import { categories, seedBusinesses, seedEvents, seedJobs, seedResources, tags } from "../data/seed-content";
 
 const prisma = new PrismaClient();
@@ -11,12 +12,15 @@ const slugify = (value: string) =>
     .replace(/(^-|-$)/g, "");
 
 async function main() {
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD;
+  const passwordHash = seedAdminPassword ? await hash(seedAdminPassword, 12) : undefined;
   const admin = await prisma.user.upsert({
     where: { email: "admin@daleelna.org" },
-    update: {},
+    update: passwordHash ? { passwordHash } : {},
     create: {
       name: "Daleelna Admin",
       email: "admin@daleelna.org",
+      passwordHash,
       role: Role.ADMIN
     }
   });

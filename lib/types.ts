@@ -30,3 +30,10 @@ export type RankedDirectoryItem = DirectoryItem & {
   score: number;
   reasons: string[];
 };
+
+export type DirectoryCollections = {
+  resources: DirectoryItem[];
+  businesses: DirectoryItem[];
+  events: DirectoryItem[];
+  jobs: DirectoryItem[];
+};

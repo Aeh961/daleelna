@@ -7,13 +7,33 @@ Daleelna (دليلنا) means "Our Guide." It is a production-ready starting poi
 - Next.js 15 App Router, React, TypeScript, Tailwind CSS
 - Prisma schema for users, roles, resources, businesses, events, jobs, submissions, reviews, analytics, search logs, notifications, categories, and tags
 - NextAuth credentials wiring with role-ready user records
-- Public homepage with search, featured resources, categories, events, jobs, and businesses
+- Public homepage with filtered search, featured resources, categories, events, jobs, and businesses
 - Resource, business, event, and job directory pages
-- Submission form with Zod validation and approval workflow messaging
-- Admin dashboard shell with pending submissions, management queues, and analytics overview
+- Resource detail pages
+- Submission and edit-submission flows with Zod validation and approval workflow messaging
+- Admin dashboard and moderation review queue
+- English/Arabic language-toggle preparation
 - Mobile-ready JSON APIs for resources, events, jobs, and hybrid search
 - AI-like search without paid APIs: Fuse.js fuzzy search, tag matching, keyword scoring, and a service boundary ready for PostgreSQL full-text search and local embeddings
 - Seed data for Seattle, Bellevue, Redmond, Kirkland, Tacoma, Everett, Portland, Beaverton, Hillsboro, and Boise coverage
+
+## Screenshots
+
+### Homepage
+
+![Daleelna homepage](public/screenshots/homepage.jpg)
+
+### Search
+
+![Daleelna filtered search](public/screenshots/search.jpg)
+
+### Submit Page
+
+![Daleelna submit page](public/screenshots/submit.jpg)
+
+### Admin Dashboard
+
+![Daleelna admin dashboard](public/screenshots/admin.jpg)
 
 ## Tech Stack
 
@@ -46,20 +66,31 @@ cp .env.example .env
 
 3. Update `DATABASE_URL` for your PostgreSQL database.
 
-4. Generate Prisma client and run migrations:
+4. Set a local seed admin password:
+
+```bash
+SEED_ADMIN_PASSWORD="replace-with-a-local-dev-password"
+```
+
+5. Generate Prisma client and run migrations:
 
 ```bash
 npm run db:generate
 npm run db:migrate
 ```
 
-5. Seed sample community data:
+6. Seed sample community data and the admin account:
 
 ```bash
 npm run db:seed
 ```
 
-6. Start the app:
+The seeded admin user is:
+
+- Email: `admin@daleelna.org`
+- Password: the value of `SEED_ADMIN_PASSWORD`
+
+7. Start the app:
 
 ```bash
 npm run dev
@@ -76,33 +107,29 @@ These endpoints are intentionally separate from page components so future React 
 
 ## Search Architecture
 
-Version 1 uses a hybrid search service:
+Version 2 uses a hybrid search service:
 
 - PostgreSQL full-text search planned at the database layer
 - Fuse.js fuzzy search for forgiving user input
 - Tag and category matching
 - City/state matching
 - Similarity-style score fusion
+- UI filters for type, category, city, and state
 
 Future local embeddings can be added behind `lib/search.ts` without changing pages or mobile API contracts.
 
 ## Deployment
 
-The app is ready for Vercel:
+The app is ready for Vercel with Supabase PostgreSQL:
 
-1. Create a PostgreSQL database.
-2. Add `DATABASE_URL`, `NEXTAUTH_SECRET`, and `NEXTAUTH_URL` to Vercel environment variables.
-3. Run `prisma migrate deploy` during deployment or from CI.
-4. Seed production data intentionally using `npm run db:seed` only when appropriate.
+1. Create a Supabase project.
+2. Copy the Supabase pooled PostgreSQL connection string into `DATABASE_URL`.
+3. Add `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and `SEED_ADMIN_PASSWORD` in Vercel project environment variables.
+4. Set `NEXTAUTH_URL` to the production Vercel URL after deployment.
+5. Run `npx prisma migrate deploy` from CI or a trusted deployment step.
+6. Run `npm run db:seed` only when intentionally seeding a fresh environment.
+7. For Supabase, prefer the pooled connection URL for serverless runtime and the direct URL for migrations if your deployment pipeline supports separate env vars.
 
 ## Roadmap
 
-- Persist submission form data to Prisma with authenticated submitters
-- Moderator review screens with approve, reject, and needs-revision actions
-- Role-based route protection
-- PostgreSQL full-text indexes and trigram similarity
-- Local embedding adapter for semantic search
-- Ratings and review UX for businesses
-- Saved resources and personalized notifications
-- React Native mobile apps sharing the same APIs
-- Multi-region expansion across the United States and Canada
+See [ROADMAP.md](ROADMAP.md) for the mobile app roadmap and planned future versions.

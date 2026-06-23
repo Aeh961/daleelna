@@ -2,13 +2,28 @@
 
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { categories } from "@/data/seed-content";
+import { cities, states } from "@/lib/sample-data";
 import { searchDirectory } from "@/lib/search";
 import { ItemCard } from "./item-card";
 
 export function SearchPanel({ compact = false }: { compact?: boolean }) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
-  const results = useMemo(() => searchDirectory({ query, kind: kind as never }).slice(0, compact ? 4 : 12), [query, kind, compact]);
+  const [category, setCategory] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const results = useMemo(
+    () =>
+      searchDirectory({
+        query,
+        kind: kind as never,
+        category: category || undefined,
+        city: city || undefined,
+        state: state || undefined
+      }).slice(0, compact ? 4 : 12),
+    [query, kind, category, city, state, compact]
+  );
 
   return (
     <section className="w-full">
@@ -35,7 +50,47 @@ export function SearchPanel({ compact = false }: { compact?: boolean }) {
             <option value="job">Jobs</option>
           </select>
         </div>
+        {!compact ? (
+          <div className="mt-3 grid gap-3 md:grid-cols-3">
+            <select value={category} onChange={(event) => setCategory(event.target.value)} className="focus-ring h-11 rounded-md border border-ink/10 bg-mist px-3 text-sm font-semibold text-ink">
+              <option value="">All categories</option>
+              {categories.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+            <select value={city} onChange={(event) => setCity(event.target.value)} className="focus-ring h-11 rounded-md border border-ink/10 bg-mist px-3 text-sm font-semibold text-ink">
+              <option value="">All cities</option>
+              {cities.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+            <select value={state} onChange={(event) => setState(event.target.value)} className="focus-ring h-11 rounded-md border border-ink/10 bg-mist px-3 text-sm font-semibold text-ink">
+              <option value="">All states</option>
+              {states.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+          </div>
+        ) : null}
       </div>
+      {!compact ? (
+        <div className="mt-4 flex items-center justify-between text-sm font-semibold text-ink/60">
+          <span>{results.length} matching listings</span>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setKind("all");
+              setCategory("");
+              setCity("");
+              setState("");
+            }}
+            className="text-cedar"
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : null}
       {!compact || query ? (
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {results.map((item) => (
