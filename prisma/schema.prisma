@@ -1,0 +1,275 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  GUEST
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  NEEDS_REVISION
+}
+
+enum ResourceType {
+  RESOURCE
+  BUSINESS
+  EVENT
+  JOB
+}
+
+enum RemoteStatus {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String?
+  email         String         @unique
+  passwordHash  String?
+  image         String?
+  role          Role           @default(USER)
+  resources     Resource[]
+  businesses    Business[]
+  events        Event[]
+  jobs          JobPosting[]
+  submissions   Submission[]
+  reviews       Review[]
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Category {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  slug        String       @unique
+  description String?
+  resources   Resource[]
+  businesses  Business[]
+  events      Event[]
+  jobs        JobPosting[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Tag {
+  id         String       @id @default(cuid())
+  name       String       @unique
+  slug       String       @unique
+  resources  Resource[]   @relation("ResourceTags")
+  businesses Business[]   @relation("BusinessTags")
+  events     Event[]      @relation("EventTags")
+  jobs       JobPosting[] @relation("JobTags")
+}
+
+model Resource {
+  id              String         @id @default(cuid())
+  name            String
+  slug            String         @unique
+  description     String
+  city            String
+  state           String
+  address         String?
+  website         String?
+  phone           String?
+  email           String?
+  socialLinks     Json?
+  hours           Json?
+  languagesSpoken String[]
+  isArabOwned     Boolean        @default(false)
+  isVerified      Boolean        @default(false)
+  status          ApprovalStatus @default(PENDING)
+  categoryId      String
+  category        Category       @relation(fields: [categoryId], references: [id])
+  tags            Tag[]          @relation("ResourceTags")
+  submittedById   String?
+  submittedBy     User?          @relation(fields: [submittedById], references: [id])
+  submissions     Submission[]
+  reviews         Review[]
+  analytics       Analytics[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([city, state])
+  @@index([status])
+}
+
+model Business {
+  id              String         @id @default(cuid())
+  name            String
+  slug            String         @unique
+  description     String
+  city            String
+  state           String
+  address         String?
+  website         String?
+  phone           String?
+  email           String?
+  socialLinks     Json?
+  hours           Json?
+  languagesSpoken String[]
+  isArabOwned     Boolean        @default(true)
+  isVerified      Boolean        @default(false)
+  status          ApprovalStatus @default(PENDING)
+  ratingAverage   Float?
+  ratingCount     Int            @default(0)
+  categoryId      String
+  category        Category       @relation(fields: [categoryId], references: [id])
+  tags            Tag[]          @relation("BusinessTags")
+  submittedById   String?
+  submittedBy     User?          @relation(fields: [submittedById], references: [id])
+  submissions     Submission[]
+  reviews         Review[]
+  analytics       Analytics[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([city, state])
+  @@index([status])
+}
+
+model Event {
+  id               String         @id @default(cuid())
+  title            String
+  slug             String         @unique
+  description      String
+  startsAt         DateTime
+  organizer        String
+  location         String
+  city             String
+  state            String
+  registrationLink String?
+  status           ApprovalStatus @default(PENDING)
+  categoryId       String
+  category         Category       @relation(fields: [categoryId], references: [id])
+  tags             Tag[]          @relation("EventTags")
+  submittedById    String?
+  submittedBy      User?          @relation(fields: [submittedById], references: [id])
+  submissions      Submission[]
+  reviews          Review[]
+  analytics        Analytics[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([startsAt])
+  @@index([status])
+}
+
+model JobPosting {
+  id             String         @id @default(cuid())
+  title          String
+  slug           String         @unique
+  company        String
+  description    String
+  location       String
+  salary         String?
+  applicationUrl String
+  remoteStatus   RemoteStatus   @default(ONSITE)
+  status         ApprovalStatus @default(PENDING)
+  categoryId     String
+  category       Category       @relation(fields: [categoryId], references: [id])
+  tags           Tag[]          @relation("JobTags")
+  submittedById  String?
+  submittedBy    User?          @relation(fields: [submittedById], references: [id])
+  submissions    Submission[]
+  reviews        Review[]
+  analytics      Analytics[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([status])
+  @@index([remoteStatus])
+}
+
+model Submission {
+  id           String         @id @default(cuid())
+  type         ResourceType
+  status       ApprovalStatus @default(PENDING)
+  notes        String?
+  submitterId  String
+  submitter    User           @relation(fields: [submitterId], references: [id])
+  resourceId   String?
+  resource     Resource?      @relation(fields: [resourceId], references: [id])
+  businessId   String?
+  business     Business?      @relation(fields: [businessId], references: [id])
+  eventId      String?
+  event        Event?         @relation(fields: [eventId], references: [id])
+  jobPostingId String?
+  jobPosting   JobPosting?    @relation(fields: [jobPostingId], references: [id])
+  reviews      Review[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model Review {
+  id           String         @id @default(cuid())
+  status       ApprovalStatus
+  comment      String?
+  reviewerId   String
+  reviewer     User           @relation(fields: [reviewerId], references: [id])
+  submissionId String?
+  submission   Submission?    @relation(fields: [submissionId], references: [id])
+  resourceId   String?
+  resource     Resource?      @relation(fields: [resourceId], references: [id])
+  businessId   String?
+  business     Business?      @relation(fields: [businessId], references: [id])
+  eventId      String?
+  event        Event?         @relation(fields: [eventId], references: [id])
+  jobPostingId String?
+  jobPosting   JobPosting?    @relation(fields: [jobPostingId], references: [id])
+  createdAt    DateTime       @default(now())
+}
+
+model Analytics {
+  id           String       @id @default(cuid())
+  type         ResourceType
+  action       String
+  metadata     Json?
+  resourceId   String?
+  resource     Resource?    @relation(fields: [resourceId], references: [id])
+  businessId   String?
+  business     Business?    @relation(fields: [businessId], references: [id])
+  eventId      String?
+  event        Event?       @relation(fields: [eventId], references: [id])
+  jobPostingId String?
+  jobPosting   JobPosting?  @relation(fields: [jobPostingId], references: [id])
+  createdAt    DateTime     @default(now())
+
+  @@index([type, action])
+  @@index([createdAt])
+}
+
+model SearchLog {
+  id        String   @id @default(cuid())
+  query     String
+  city      String?
+  state     String?
+  resultIds String[]
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+}
